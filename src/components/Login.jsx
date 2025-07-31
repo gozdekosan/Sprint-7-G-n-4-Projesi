@@ -10,7 +10,7 @@ const errorMessages = {
     email: 'Geçerli bir email adresi giriniz',
     password: 'Şifreniz en az 8 karakter olmalıdır, en az bir büyük harf, bir küçük harf,bir sembol ve bir rakam içermelidir',
 }
-export function Register() {
+export function Login() {
     const [formData, setFormData] = useState(initialValues);
     const [errors, setErrors] = useState({
         email: false,
@@ -28,7 +28,7 @@ export function Register() {
     let regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@.#$!%*?&])[A-Za-z\d@.#$!%*?&]{8,15}$/;
      
     useEffect(() => {
-        if(validateEmail(formData.email) && regex.test(formData.password)&formData.terms) {
+        if(validateEmail(formData.email) && regex.test(formData.password)&&formData.terms) {
             setIsValid(true);
         } else {
             setIsValid(false);
@@ -57,7 +57,7 @@ export function Register() {
             }
         }
         if (name == 'terms') {
-            if (value) {
+            if (checked) {
             setErrors({ ...errors, [name]: false });
         } else {
             setErrors({ ...errors, [name]: true });
@@ -69,6 +69,12 @@ export function Register() {
         event.preventDefault();
         if(!isValid) return;
         axios.post('https://reqres.in/api/users', formData)
+       .then((res) => {
+            console.log(res.data);  
+       })
+       .catch((err) => {
+            console.error(err);
+       });
 
     }
     return (
