@@ -1,4 +1,5 @@
 import {Button, Form, FormGroup,FormFeedback, Input, Label,Card,CardBody, CardHeader} from 'reactstrap';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 const initialValues= {
     terms: false,
@@ -16,7 +17,24 @@ export function Register() {
         password: false,
         terms: false,
     });
-    
+    const [isValid, setIsValid] = useState(false);
+    const validateEmail = (email) => {
+  return String(email)
+    .toLowerCase()
+    .match(
+      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    );
+};
+    let regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@.#$!%*?&])[A-Za-z\d@.#$!%*?&]{8,15}$/;
+     
+    useEffect(() => {
+        if(validateEmail(formData.email) && regex.test(formData.password)&formData.terms) {
+            setIsValid(true);
+        } else {
+            setIsValid(false);
+        }
+    }, [formData]);
+
     const handleChange = (event) => {
         const { name, type, value, checked } = event.target;
         const newValue = type === 'checkbox' ? checked : value;
@@ -24,11 +42,34 @@ export function Register() {
             ...formData,
             [name]: newValue
         });
+        if(name === 'email') {
+            if(validateEmail(value)) {
+                setErrors({...errors, email: false});
+            } else {
+                setErrors({...errors, email: true});
+            }
+        }
+        if(name === 'password') {
+            if(regex.test(value.trim())){
+                setErrors({...errors, password: false});
+            } else {
+                setErrors({...errors, password: true});
+            }
+        }
+        if (name == 'terms') {
+            if (value) {
+            setErrors({ ...errors, [name]: false });
+        } else {
+            setErrors({ ...errors, [name]: true });
+        }
     }
 
     }
     const handleSubmit = (event) => {
         event.preventDefault();
+        if(!isValid) return;
+        axios.post('https://reqres.in/api/users', formData)
+
     }
     return (
     <Card>
@@ -48,6 +89,7 @@ export function Register() {
       type="email"
         onChange={handleChange}
         value={formData.email}
+        invalid={errors.email}
     />
     {errors.email && <FormFeedback>{errorMessages.email}</FormFeedback>}
   </FormGroup>
@@ -62,6 +104,7 @@ export function Register() {
       type="password"
         onChange={handleChange}
         value={formData.password}
+        invalid={errors.password}
     />
     {errors.password && <FormFeedback>{errorMessages.password}</FormFeedback>}
   </FormGroup>
@@ -72,15 +115,17 @@ export function Register() {
           checked={formData.terms}
           type="checkbox"
           onChange={handleChange}
+          invalid={errors.terms}
         />
         <Label htmlFor="terms" check>
           I agree to terms of service and privacy policy
         </Label>
       </FormGroup>
-  <Button>
+  <Button disabled={!isValid}>
     Kayıt Ol
   </Button>
             </Form>
         </CardBody>
     </Card>
     );
+}
